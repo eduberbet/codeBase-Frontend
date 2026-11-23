@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo de Plataforma 2D - Aula 011</title>
+  <link rel="stylesheet" href="css/style-menus.css">
+  <link rel="stylesheet" href="css/style-jogo.css">
+</head>
+<body>
+
+  <!-- TELA INICIAL / MENU -->
+  <div id="tela-inicial" class="tela-overlay">
+    <div class="card-menu">
+      <h1 class="titulo-menu">SUPER PLATAFORMA</h1>
+      
+      <div class="grupo-input">
+        <label for="input-nome">Nome do Herói:</label>
+        <input type="text" id="input-nome" placeholder="Digite seu nome..." maxlength="12">
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-dificuldade">Dificuldade:</label>
+        <select id="select-dificuldade">
+          <option value="facil">Fácil (Mais Vida, Menos Dano)</option>
+          <option value="normal" selected>Normal</option>
+          <option value="dificil">Difícil (Inimigos mais rápidos)</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-cor">Cor do Herói:</label>
+        <select id="select-cor">
+          <option value="#8e44ad">Roxo Místico (Padrão)</option>
+          <option value="#2ecc71">Verde Esmeralda</option>
+          <option value="#3498db">Azul Cibernético</option>
+          <option value="#e67e22">Laranja Fogo</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-tema">Acessibilidade / Tema:</label>
+        <select id="select-tema">
+          <option value="padrao">Padrão Escuro</option>
+          <option value="alto-contraste">Alto Contraste</option>
+        </select>
+      </div>
+
+      <button id="btn-iniciar" class="btn-menu">INICIAR JOGO</button>
+    </div>
+  </div>
+
+  <!-- TELA DE PAUSA -->
+  <div id="tela-pausa" class="tela-overlay escondido">
+    <div class="card-menu">
+      <h2>JOGO PAUSADO</h2>
+      <p>Pressione <strong>P</strong> ou clique abaixo para continuar.</p>
+      <button id="btn-retomar" class="btn-menu">RETOMAR</button>
+    </div>
+  </div>
+
+  <!-- TELA DE GAME OVER / VITÓRIA -->
+  <div id="tela-fim" class="tela-overlay escondido">
+    <div class="card-menu">
+      <h2 id="titulo-fim">FIM DE JOGO</h2>
+      <p id="mensagem-fim"></p>
+      <button id="btn-reiniciar" class="btn-menu">JOGAR NOVAMENTE</button>
+    </div>
+  </div>
+
+  <!-- TELA DO JOGO (HUD + ARENA) -->
+  <div id="container-jogo">
+    
+    <!-- HUD ESTILO STREET FIGHTER -->
+    <div id="hud-topo">
+      <!-- LADO ESQUERDO: HERÓI -->
+      <div class="hud-lutador">
+        <div class="hud-info">
+          <span id="hud-nome-heroi">HERÓI</span>
+          <span id="hud-texto-vida-heroi">100 HP</span>
+        </div>
+        <div class="barra-vida-bg">
+          <div id="barra-vida-heroi" class="barra-vida-fill"></div>
+        </div>
+      </div>
+
+      <!-- CENTRO: PONTUAÇÃO -->
+      <div id="hud-centro">
+        <span id="hud-pontos">PTS: 0</span>
+      </div>
+
+      <!-- LADO DIREITO: CHEFE -->
+      <div class="hud-lutador hud-direita">
+        <div class="hud-info">
+          <span id="hud-texto-vida-chefe">200 HP</span>
+          <span id="hud-nome-chefe">O CHEFE</span>
+        </div>
+        <div class="barra-vida-bg">
+          <div id="barra-vida-chefe" class="barra-vida-fill barra-chefe"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MUNDO DO JOGO (PISTA LONGA DE 1800px COM CÂMERA DE SCROLL) -->
+    <div id="mundo">
+      <div id="heroi">
+        <div id="olho-heroi"></div>
+      </div>
+      <div id="chefe" class="escondido"></div>
+      <div id="bau"></div>
+    </div>
+
+  </div>
+
+  <!-- SCRIPTS MODULARES -->
+  <script src="js/entidades.js"></script>
+  <script src="js/combate.js"></script>
+  <script src="js/jogo.js"></script>
+</body>
+</html>
