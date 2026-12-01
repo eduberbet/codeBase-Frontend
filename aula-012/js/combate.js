@@ -7,20 +7,43 @@ let listaFlechasChefe = [];
 let tempoCargaArco = 0;
 let pressionandoArco = false;
 
-// EXECUTAR ATAQUE COM FACA (TECLA F)
-function executarAtaqueFaca(posX, posY, direcao) {
+// EXECUTAR ATAQUE COM FACA (NORMAL OU MERGULHADO NO AR COM BAIXO)
+// Se o herói usou pulo duplo a partir do topo do Chefe e atacou para baixo, aplica dano 4x
+function executarAtaqueFaca(
+  posX,
+  posY,
+  direcao,
+  noChao = true,
+  mergulhando = false,
+  comboQuatroXChefe = false
+) {
   const elMundo = document.getElementById("mundo");
   const elAtaque = document.createElement("div");
-  elAtaque.className = "ataque-faca";
 
-  const facaX = direcao === 1 ? posX + 32 : posX - 24;
-  const facaY = posY + 12;
+  const ataqueMergulho = !noChao && mergulhando;
+  elAtaque.className = ataqueMergulho ? "ataque-faca-mergulho" : "ataque-faca";
+
+  const facaX = ataqueMergulho
+    ? posX + 11
+    : (direcao === 1 ? posX + 32 : posX - 24);
+
+  const facaY = ataqueMergulho
+    ? posY - 22
+    : posY + 12;
+
+  const danoBase = 15;
+  const danoFinal = ataqueMergulho
+    ? (comboQuatroXChefe ? danoBase * 4 : danoBase * 2)
+    : danoBase;
 
   const ataque = {
     x: facaX,
     y: facaY,
-    largura: 24,
-    altura: 8,
+    largura: ataqueMergulho ? 10 : 24,
+    altura: ataqueMergulho ? 24 : 8,
+    dano: danoFinal,
+    mergulho: ataqueMergulho,
+    comboQuatroX: ataqueMergulho && comboQuatroXChefe,
     tempoVida: 12,
     el: elAtaque
   };
@@ -33,13 +56,11 @@ function executarAtaqueFaca(posX, posY, direcao) {
   return ataque;
 }
 
-// INICIAR CARGA DO ARCO (TECLA E)
 function iniciarCargaArco() {
   pressionandoArco = true;
   tempoCargaArco = 0;
 }
 
-// DISPARAR ARCO (SOLTAR TECLA E)
 function soltarCargaArco(posX, posY, direcao) {
   if (!pressionandoArco) return;
   pressionandoArco = false;
@@ -80,13 +101,11 @@ function soltarCargaArco(posX, posY, direcao) {
   tempoCargaArco = 0;
 }
 
-// ATUALIZAR ATAQUES E PROJÉTEIS (COM COLISÃO NOS BLOCOS)
 function atualizarCombate(blocos) {
   if (pressionandoArco) {
     tempoCargaArco++;
   }
 
-  // 1. Facas
   for (let i = listaAtaquesFaca.length - 1; i >= 0; i--) {
     let f = listaAtaquesFaca[i];
     f.tempoVida--;
@@ -96,17 +115,15 @@ function atualizarCombate(blocos) {
     }
   }
 
-  // 2. Flechas do Herói (Verifica colisão com o mundo e blocos)
   for (let i = listaFlechasHeroi.length - 1; i >= 0; i--) {
     let fl = listaFlechasHeroi[i];
     fl.x += fl.vx;
     fl.y += fl.vy;
-    fl.vy -= 0.4; // Gravidade
+    fl.vy -= 0.4;
 
     fl.el.style.left = fl.x + "px";
     fl.el.style.bottom = fl.y + "px";
 
-    // Colisão com os blocos do cenário
     let colidiuComBloco = false;
     for (let b of blocos) {
       if (
@@ -120,14 +137,12 @@ function atualizarCombate(blocos) {
       }
     }
 
-    // Remover se bater no chão, num bloco ou sair da tela
     if (fl.y <= 0 || colidiuComBloco || fl.x < -50 || fl.x > 1850) {
       fl.el.remove();
       listaFlechasHeroi.splice(i, 1);
     }
   }
 
-  // 3. Flechas do Chefe
   for (let i = listaFlechasChefe.length - 1; i >= 0; i--) {
     let fc = listaFlechasChefe[i];
     fc.x += fc.vx;
@@ -140,7 +155,7 @@ function atualizarCombate(blocos) {
   }
 }
 
-function chefeAtirarFlecha(cx, cy, direcaoParaHeroi) {
+function chefeAtirarFlecha(cx, cy, direcaoParaHeroi, velocidadeFlecha = 7) {
   const elMundo = document.getElementById("mundo");
   const elFlecha = document.createElement("div");
   elFlecha.className = "flecha-chefe";
@@ -148,7 +163,7 @@ function chefeAtirarFlecha(cx, cy, direcaoParaHeroi) {
   const flecha = {
     x: direcaoParaHeroi === 1 ? cx + 60 : cx - 18,
     y: cy + 25,
-    vx: 7 * direcaoParaHeroi,
+    vx: velocidadeFlecha * direcaoParaHeroi,
     largura: 18,
     altura: 6,
     el: elFlecha
