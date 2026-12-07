@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>codeBase - Aula 013: Andares, Upgrades e IA Reativa</title>
+  <link rel="stylesheet" href="css/style-menus.css">
+  <link rel="stylesheet" href="css/style-jogo.css">
+</head>
+<body>
+
+  <!-- TELA INICIAL / MENU -->
+  <div id="tela-inicial" class="tela-overlay">
+    <div class="card-menu">
+      <h1 class="titulo-menu">SUPER PLATAFORMA</h1>
+
+      <div class="grupo-input">
+        <label for="input-nome">Nome do Herói:</label>
+        <input type="text" id="input-nome" placeholder="Digite seu nome..." maxlength="12">
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-meta-andares">Meta de Andares:</label>
+        <select id="select-meta-andares">
+          <option value="3">3 Andares (Rápido)</option>
+          <option value="5" selected>5 Andares (Padrão)</option>
+          <option value="8">8 Andares (Desafio)</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-dificuldade">Dificuldade:</label>
+        <select id="select-dificuldade">
+          <option value="facil">Fácil (Mais Vida, Menos Dano)</option>
+          <option value="normal" selected>Normal</option>
+          <option value="dificil">Difícil (Menos Vida, Mais Desafio)</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-chefe">Tipo de Chefe:</label>
+        <select id="select-chefe">
+          <option value="equilibrado" selected>Equilibrado</option>
+          <option value="tank">Tank (Alta Vida, Lento)</option>
+          <option value="agil">Ágil (Rápido, Disparo Veloz)</option>
+          <option value="random">Aleatório (Surpresa)</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-cor">Cor do Herói:</label>
+        <select id="select-cor">
+          <option value="#8e44ad">Roxo Místico (Padrão)</option>
+          <option value="#2ecc71">Verde Esmeralda</option>
+          <option value="#3498db">Azul Cibernético</option>
+          <option value="#e67e22">Laranja Fogo</option>
+        </select>
+      </div>
+
+      <div class="grupo-input">
+        <label for="select-tema">Acessibilidade / Tema:</label>
+        <select id="select-tema">
+          <option value="padrao">Padrão Escuro</option>
+          <option value="alto-contraste">Alto Contraste</option>
+        </select>
+      </div>
+
+      <button id="btn-iniciar" class="btn-menu">INICIAR JOGO</button>
+    </div>
+  </div>
+
+  <!-- TELA DE PAUSA -->
+  <div id="tela-pausa" class="tela-overlay escondido">
+    <div class="card-menu">
+      <h2>JOGO PAUSADO</h2>
+      <p>Pressione <strong>P</strong> ou clique abaixo para continuar.</p>
+      <button id="btn-retomar" class="btn-menu">RETOMAR</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE ESCOLHA DE UPGRADE (BAÚ OU VITÓRIA NO CHEFE) -->
+  <div id="modal-upgrade" class="tela-overlay escondido">
+    <div class="card-menu card-upgrade">
+      <h2 id="titulo-upgrade">ESCOLHA UMA MELHORIA</h2>
+      <p id="subtitulo-upgrade" class="subtitulo-upgrade"></p>
+      <p id="aviso-bloqueio-upgrade" class="aviso-bloqueio">Aguarde 2s para escolher...</p>
+
+      <div id="container-cards-upgrade" class="grid-upgrades"></div>
+
+      <button type="button" id="btn-dispensar-upgrade" class="btn-dispensar">
+        Não quero upgrade
+      </button>
+      <p class="dica-escolha">
+        Atalhos: <kbd>Q</kbd>, <kbd>W</kbd>, <kbd>E</kbd> escolhem o card correspondente.
+        Qualquer outra tecla equivale a <strong>"Não quero upgrade"</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- TELA DE GAME OVER / VITÓRIA -->
+  <div id="tela-fim" class="tela-overlay escondido">
+    <div class="card-menu">
+      <h2 id="titulo-fim">FIM DE JOGO</h2>
+      <p id="mensagem-fim"></p>
+      <button id="btn-reiniciar" class="btn-menu">JOGAR NOVAMENTE</button>
+    </div>
+  </div>
+
+  <!-- ESTRUTURA EXTERNA DO JOGO (HUD SUPERIOR + JOYSTICK/ARENA + MANUAL INFERIOR) -->
+  <div id="palco-externo">
+
+    <!-- HUD SUPERIOR FORA DA ÁREA DO CENÁRIO -->
+    <header id="hud-externo-topo" aria-label="Status do Herói, Andar e Chefe">
+      <div class="hud-bloco hud-heroi">
+        <div class="hud-linha-superior">
+          <span id="hud-nome-heroi">HERÓI</span>
+          <span id="hud-texto-vida-heroi">100/100 HP</span>
+        </div>
+        <div class="barra-vida-bg">
+          <div id="barra-vida-heroi" class="barra-vida-fill"></div>
+        </div>
+        <div class="hud-linha-inferior">
+          <span id="hud-stats-heroi">🗡️ Faca: 15 | 🏹 Arco: 25 | ❤️ Extras: 0</span>
+        </div>
+      </div>
+
+      <div id="hud-centro">
+        <span id="hud-andar">ANDAR 1 / 5</span>
+        <span id="hud-pontos">PTS: 0</span>
+      </div>
+
+      <div class="hud-bloco hud-chefe">
+        <div class="hud-linha-superior">
+          <span id="hud-nome-chefe">O CHEFE</span>
+          <span id="hud-texto-vida-chefe">200/200 HP</span>
+        </div>
+        <div class="barra-vida-bg">
+          <div id="barra-vida-chefe" class="barra-vida-fill barra-chefe"></div>
+        </div>
+        <div class="hud-linha-inferior">
+          <span id="hud-stats-chefe">🏹 Arco: 20 | 🗡️ Faca: --</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MIOLO PRINCIPAL: JOYSTICK ESQUERDO + ARENA 800PX + JOYSTICK DIREITO -->
+    <div id="layout-jogo">
+
+      <!-- CONTROLE LATERAL ESQUERDO: MOVIMENTAÇÃO E PULO -->
+      <aside class="painel-joystick" aria-label="Controles de movimentação">
+        <span class="titulo-joystick">MOVER</span>
+        <div class="grupo-botoes-movimento">
+          <button type="button" id="btn-touch-cima" class="btn-joy btn-pulo" aria-label="Pular">▲</button>
+          <div class="linha-direcionais">
+            <button type="button" id="btn-touch-esquerda" class="btn-joy" aria-label="Andar para a esquerda">◀</button>
+            <button type="button" id="btn-touch-baixo" class="btn-joy" aria-label="Abaixar">▼</button>
+            <button type="button" id="btn-touch-direita" class="btn-joy" aria-label="Andar para a direita">▶</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ÁREA JOGÁVEL (800PX) -->
+      <div id="container-jogo">
+        <div id="mundo">
+          <div id="heroi">
+            <div id="olho-heroi"></div>
+          </div>
+
+          <div id="chefe" class="escondido">
+            <div id="olhos-chefe">
+              <div class="olho-chefe" id="olho-chefe-esq"></div>
+              <div class="olho-chefe" id="olho-chefe-dir"></div>
+            </div>
+          </div>
+
+          <div id="bau"></div>
+        </div>
+      </div>
+
+      <!-- CONTROLE LATERAL DIREITO: ATAQUES COM ÍCONES -->
+      <aside class="painel-joystick" aria-label="Controles de ataque">
+        <span class="titulo-joystick">ATAQUES</span>
+        <div class="grupo-botoes-ataque">
+          <button type="button" id="btn-touch-faca" class="btn-joy btn-ataque" aria-label="Ataque com espada ou faca" title="Faca (Q)">
+            🗡️
+          </button>
+          <button type="button" id="btn-touch-arco" class="btn-joy btn-ataque" aria-label="Disparar arco" title="Arco (E)">
+            🏹
+          </button>
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- MANUAL BÁSICO FORA DA ÁREA DO CENÁRIO (NA PARTE INFERIOR) -->
+    <footer id="manual-rodape" aria-label="Manual básico de controles">
+      <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> — Movimentação</span>
+      <span class="separador-manual">|</span>
+      <span><kbd>Q</kbd> (Faca) / <kbd>E</kbd> (Arco) — Ataques</span>
+      <span class="separador-manual">|</span>
+      <span><kbd>P</kbd> — Pausa</span>
+    </footer>
+
+  </div>
+
+  <script src="js/entidades.js"></script>
+  <script src="js/combate.js"></script>
+  <script src="js/jogo.js"></script>
+</body>
+</html>
